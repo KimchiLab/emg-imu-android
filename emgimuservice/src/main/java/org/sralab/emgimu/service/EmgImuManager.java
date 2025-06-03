@@ -132,7 +132,7 @@ public class EmgImuManager extends BleManager {
     public final static UUID FORCE_WRITE_CHAR_UUID = UUID.fromString("6E400003-B5A3-F393-E0A9-E50E24DCCA9E");
 
 
-    private final float EMG_FS = 2000.0f;
+    private final float EMG_FS = 256.0f;
     private final int EMG_BUFFER_LEN = (40 / 2); // elements in UINT16
 
     private BluetoothGattCharacteristic mEmgBuffCharacteristic, mEmgPwrCharacteristic;
@@ -833,7 +833,8 @@ public class EmgImuManager extends BleManager {
                 final double ads1298_gain = 8;
                 final double vref = 2.42e6;
                 double full_scale_range = 2 * vref / ads1298_gain;
-                microvolts_per_lsb = full_scale_range / ((1<<24) - 1);
+                //microvolts_per_lsb = full_scale_range / ((1<<24) - 1);
+                microvolts_per_lsb = 0.047684;
 
                 buf_ts_ms = emgStreamResolver.resolveTime(counter, timestamp, samples);
 
@@ -868,7 +869,7 @@ public class EmgImuManager extends BleManager {
         }
     }
 
-    float IMU_FS = 562.5f;
+    float IMU_FS = 104.0f;
     TimestampResolved accelResolver = new TimestampResolved(IMU_FS, "Accel");
     TimestampResolved gyroResolver = new TimestampResolved(IMU_FS, "Gyro");
     TimestampResolved magResolver = new TimestampResolved(IMU_FS, "Mag");
@@ -1742,7 +1743,7 @@ public class EmgImuManager extends BleManager {
         dataMsg.voltage = linearizedData;
         dataMsg.batteryVoltage = batteryVoltage.getValue();
         dataMsg.ts = ts_ms;
-        dataMsg.Fs = 2000; // TODO: access real data
+        dataMsg.Fs = 256; // TODO: access real data
 
         for (IEmgImuStreamDataCallback cb : emgStreamCbs) {
             try {

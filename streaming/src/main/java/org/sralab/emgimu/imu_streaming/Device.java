@@ -14,7 +14,7 @@ public class Device {
         this.filtering = filtering;
     }
 
-    final int SAMPLES = 10000;
+    final int SAMPLES = 1000;
     GraphData accel = new GraphData(SAMPLES, 3);
     GraphData gyro = new GraphData(SAMPLES, 3);
     GraphData mag = new GraphData(SAMPLES, 3);
