@@ -108,6 +108,7 @@ public class EmgImuManager extends BleManager {
     public final static UUID EMG_SERVICE_UUID = UUID.fromString("00001234-1212-EFDE-1523-785FEF13D123");
     public final static UUID EMG_BUFF_CHAR_UUID = UUID.fromString("00001236-1212-EFDE-1523-785FEF13D123");
     public final static UUID EMG_PWR_CHAR_UUID = UUID.fromString("00001237-1212-EFDE-1523-785FEF13D123");
+    public final static UUID EMG_SAMPLING_STATE_CHAR_UUID = UUID.fromString("00001238-1212-EFDE-1523-785FEF13D123");
 
     /**
      * CTS Service UUID
@@ -124,6 +125,7 @@ public class EmgImuManager extends BleManager {
     public final static UUID IMU_MAG_CHAR_UUID = UUID.fromString("00002237-1212-EFDE-1523-785FEF13D123");
     public final static UUID IMU_ATTITUDE_CHAR_UUID = UUID.fromString("00002238-1212-EFDE-1523-785FEF13D123");
     public final static UUID IMU_CALIBRATION_CHAR_UUID = UUID.fromString("00002239-1212-EFDE-1523-785FEF13D123");
+    public final static UUID IMU_SAMPLING_STATE_CHAR_UUID = UUID.fromString("0000223A-1212-EFDE-1523-785FEF13D123");
 
     /**
      * FORCE UUID
@@ -136,8 +138,10 @@ public class EmgImuManager extends BleManager {
     private final int EMG_BUFFER_LEN = (40 / 2); // elements in UINT16
 
     private BluetoothGattCharacteristic mEmgBuffCharacteristic, mEmgPwrCharacteristic;
+    private BluetoothGattCharacteristic mEmgSamplingStateCharacteristic;
     private BluetoothGattCharacteristic mImuAccelCharacteristic, mImuGyroCharacteristic, mImuMagCharacteristic, mImuAttitudeCharacteristic;
     private BluetoothGattCharacteristic mImuCalibrationCharacteristic;
+    private BluetoothGattCharacteristic mImuSamplingStateCharacteristic;
     private BluetoothGattCharacteristic mForceCharacteristic;
 
     /**
@@ -233,22 +237,11 @@ public class EmgImuManager extends BleManager {
             return;
         }
         emgPwrCbs.add(callback);
-        /*
-        *  Wait until the sensor is ready, then enable the notification.
-        *  The notification allows the sensor to actually start streaming the data.
-        *  There are 2 pathways to enable the notifications:
-        *   (1) through the game: Bridge-->Service-->Manager (here)
-        *   (2) through the Config app: ViewModel-->Manager & Service
-        */
-        if (isReady()) {
-            enableEmgPwrNotifications();
-        }
     }
 
     public void unregisterEmgPwrCallback(IEmgImuPwrDataCallback callback)
     {
         /* Order here is important: disable the notification first, then remove it from the list. */
-        disableEmgPwrNotifications();
         if (!emgPwrCbs.isEmpty()) {
             emgPwrCbs.remove(callback);
         }
@@ -260,14 +253,10 @@ public class EmgImuManager extends BleManager {
             return;
         }
         emgStreamCbs.add(callback);
-        if (isReady()) {
-            enableEmgBuffNotifications(); // assuming that EmgBuff pairs with emgStreamCbs
-        }
     }
 
     public void unregisterEmgStreamCallback(IEmgImuStreamDataCallback callback)
     {
-        disableEmgBuffNotifications(); // assuming that EmgBuff pairs with emgStreamCbs
         if(!emgStreamCbs.isEmpty()) {
             emgStreamCbs.remove(callback);
         }
@@ -279,14 +268,10 @@ public class EmgImuManager extends BleManager {
             return;
         }
         imuAccelCbs.add(callback);
-        if (isReady()) {
-            enableAccelNotifications();
-        }
     }
 
     public void unregisterImuAccelCallback(IEmgImuSenseCallback callback)
     {
-        disableAccelNotifications();
         if(!imuAccelCbs.isEmpty()) {
             imuAccelCbs.remove(callback);
         }
@@ -298,14 +283,10 @@ public class EmgImuManager extends BleManager {
             return;
         }
         imuGyroCbs.add(callback);
-        if (isReady()) {
-            enableGyroNotifications();
-        }
     }
 
     public void unregisterImuGyroCallback(IEmgImuSenseCallback callback)
     {
-        disableGyroNotifications();
         if(!imuGyroCbs.isEmpty()) {
             imuGyroCbs.remove(callback);
         }
@@ -317,14 +298,10 @@ public class EmgImuManager extends BleManager {
             return;
         }
         imuMagCbs.add(callback);
-        if (isReady()) {
-            enableMagNotifications();
-        }
     }
 
     public void unregisterImuMagCallback(IEmgImuSenseCallback callback)
     {
-        disableMagNotifications();
         if(!imuMagCbs.isEmpty()) {
             imuMagCbs.remove(callback);
         }
@@ -336,14 +313,10 @@ public class EmgImuManager extends BleManager {
             return;
         }
         imuQuatCbs.add(callback);
-        if (isReady()) {
-            enableAttitudeNotifications(); // assuming Quaternion pairs with Attitude
-        }
     }
 
     public void unregisterImuQuatCallback(IEmgImuQuatCallback callback)
     {
-        disableAttitudeNotifications(); // assuming Quaternion pairs with Attitude
         if(!imuQuatCbs.isEmpty()) {
             imuQuatCbs.remove(callback);
         }
@@ -355,14 +328,10 @@ public class EmgImuManager extends BleManager {
             return;
         }
         batCbs.add(callback);
-        if (isReady()) {
-            setNotificationCallback(mBatteryCharacteristic);
-        }
     }
 
     public void unregisterBatCallback(IEmgImuBatCallback callback)
     {
-        disableNotifications(mBatteryCharacteristic);
         if(!batCbs.isEmpty()) {
             batCbs.remove(callback);
         }
@@ -509,6 +478,7 @@ public class EmgImuManager extends BleManager {
             if (llService != null) {
                 mEmgBuffCharacteristic = llService.getCharacteristic(EMG_BUFF_CHAR_UUID);
                 mEmgPwrCharacteristic  = llService.getCharacteristic(EMG_PWR_CHAR_UUID);
+                mEmgSamplingStateCharacteristic = llService.getCharacteristic(EMG_SAMPLING_STATE_CHAR_UUID);
 
                 log(Log.INFO, "Characteristics for service " + llService.getUuid());
                 for (BluetoothGattCharacteristic c : llService.getCharacteristics() ) {
@@ -547,6 +517,7 @@ public class EmgImuManager extends BleManager {
                 mImuMagCharacteristic = iaService.getCharacteristic(IMU_MAG_CHAR_UUID);
                 mImuAttitudeCharacteristic = iaService.getCharacteristic(IMU_ATTITUDE_CHAR_UUID);
                 mImuCalibrationCharacteristic = iaService.getCharacteristic(IMU_CALIBRATION_CHAR_UUID);
+                mImuSamplingStateCharacteristic = iaService.getCharacteristic(IMU_SAMPLING_STATE_CHAR_UUID);
                 log(Log.INFO, "IMU Service Detected!");
             }
             boolean supportsImu = mImuAccelCharacteristic != null &&
@@ -636,10 +607,12 @@ public class EmgImuManager extends BleManager {
             mImuMagCharacteristic = null;
             mImuAttitudeCharacteristic = null;
             mImuCalibrationCharacteristic = null;
+            mImuSamplingStateCharacteristic = null;
 
             // Clear the EMG characteristics
             mEmgPwrCharacteristic = null;
             mEmgBuffCharacteristic = null;
+            mEmgSamplingStateCharacteristic = null;
             mEmgLogCharacteristic = null;
             mRecordAccessControlPointCharacteristic = null;
 
@@ -1491,6 +1464,9 @@ public class EmgImuManager extends BleManager {
     // region Helper Methods to Enable and Disable Bluetooth Notifications
     // Controls to enable what data we are receiving from the sensor
     public void enableEmgPwrNotifications() {
+        if(!isReady())
+            return;
+
         enableNotifications(mEmgPwrCharacteristic)
                 .before(device -> setNotificationCallback(mEmgPwrCharacteristic).with((_device, data) -> parseEmgPwr(_device ,data)))
                 .done(device -> log(Log.INFO, "EMG power notifications enabled successfully"))
@@ -1503,6 +1479,9 @@ public class EmgImuManager extends BleManager {
     }
 
     public void enableEmgBuffNotifications() {
+        if(!isReady())
+            return;
+
         enableNotifications(mEmgBuffCharacteristic)
                 .before(device -> setNotificationCallback(mEmgBuffCharacteristic).with((_device, data) -> parseEmgBuff(_device ,data)))
                 .done(device -> log(Log.INFO, "EMG buffer notifications enabled successfully"))
@@ -1515,6 +1494,9 @@ public class EmgImuManager extends BleManager {
     }
 
     public void enableAttitudeNotifications() {
+        if(!isReady())
+            return;
+
         enableNotifications(mImuAttitudeCharacteristic)
                 .before(device -> setNotificationCallback(mImuAttitudeCharacteristic).with((_device, data) -> parseImuAttitude(_device, data)))
                 .done(device -> log(Log.INFO, "Attitude notifications enabled successfully"))
@@ -1527,6 +1509,9 @@ public class EmgImuManager extends BleManager {
     }
 
     public void enableAccelNotifications() {
+        if(!isReady())
+            return;
+
         enableNotifications(mImuAccelCharacteristic)
                 .before(device -> setNotificationCallback(mImuAccelCharacteristic).with((_device, data) -> parseImuAccel(_device, data)))
                 .done(device -> log(Log.INFO, "Accel notifications enabled successfully"))
@@ -1539,6 +1524,9 @@ public class EmgImuManager extends BleManager {
     }
 
     public void enableGyroNotifications() {
+        if(!isReady())
+            return;
+
         enableNotifications(mImuGyroCharacteristic)
                 .before(device -> setNotificationCallback(mImuGyroCharacteristic).with((_device, data) -> parseImuGyro(_device, data)))
                 .done(device -> log(Log.INFO, "Gyro notifications enabled successfully"))
@@ -1551,6 +1539,9 @@ public class EmgImuManager extends BleManager {
     }
 
     public void enableMagNotifications() {
+        if(!isReady())
+            return;
+
         enableNotifications(mImuMagCharacteristic)
                 .before(device -> setNotificationCallback(mImuMagCharacteristic).with((_device, data) -> parseImuMag(_device, data)))
                 .done(device -> log(Log.INFO, "Mag notifications enabled successfully"))
@@ -1562,6 +1553,66 @@ public class EmgImuManager extends BleManager {
         disableNotifications(mImuMagCharacteristic).enqueue();
     }
     // endregion
+
+    public void enableEmgSampling() {
+        MutableData data = new MutableData(new byte[1]);
+        data.setValue(1, Data.FORMAT_UINT8, 0);
+        writeCharacteristic(mEmgSamplingStateCharacteristic, data)
+                .invalid(() -> Log.d(TAG, "Invalid request to enable EMG sampling"))
+                .done(dev -> {
+                    log(Log.INFO, "Enabled EMG sampling");
+                })
+                .fail((dev, status) ->
+                {
+                    log(Log.ERROR, "Failed to enable EMG sampling");
+                })
+                .enqueue();
+    }
+
+    public void disableEmgSampling() {
+        MutableData data = new MutableData(new byte[1]);
+        data.setValue(0, Data.FORMAT_UINT8, 0);
+        writeCharacteristic(mEmgSamplingStateCharacteristic, data)
+                .invalid(() -> Log.d(TAG, "Invalid request to disable EMG sampling"))
+                .done(dev -> {
+                    log(Log.INFO, "Disabled EMG sampling");
+                })
+                .fail((dev, status) ->
+                {
+                    log(Log.ERROR, "Failed to disable EMG sampling");
+                })
+                .enqueue();
+    }
+
+    public void enableImuSampling() {
+        MutableData data = new MutableData(new byte[1]);
+        data.setValue(1, Data.FORMAT_UINT8, 0);
+        writeCharacteristic(mImuSamplingStateCharacteristic, data)
+                .invalid(() -> Log.d(TAG, "Invalid request to enable IMU sampling"))
+                .done(dev -> {
+                    log(Log.INFO, "Enabled IMU sampling");
+                })
+                .fail((dev, status) ->
+                {
+                    log(Log.ERROR, "Failed to enable IMU sampling");
+                })
+                .enqueue();
+    }
+
+    public void disableImuSampling() {
+        MutableData data = new MutableData(new byte[1]);
+        data.setValue(0, Data.FORMAT_UINT8, 0);
+        writeCharacteristic(mImuSamplingStateCharacteristic, data)
+                .invalid(() -> Log.d(TAG, "Invalid request to disable IMU sampling"))
+                .done(dev -> {
+                    log(Log.INFO, "Disabled IMU sampling");
+                })
+                .fail((dev, status) ->
+                {
+                    log(Log.ERROR, "Failed to disable IMU sampling");
+                })
+                .enqueue();
+    }
 
     /**** Public API for controlling what we are listening to ****/
     // This is mostly a very thin shim to the above methods

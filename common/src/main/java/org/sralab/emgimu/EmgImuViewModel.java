@@ -268,6 +268,14 @@ public abstract class EmgImuViewModel <T> extends AndroidViewModel {
         service.unregisterEmgStreamObserver(null, streamObserver);
     }
 
+    public void enableEmgSampling() throws RemoteException {
+        service.enableEmgSampling(null);
+    }
+
+    public void disableEmgSampling() throws RemoteException {
+        service.disableEmgSampling(null);
+    }
+
     public void unregisterAccel() throws RemoteException {
         service.unregisterImuAccelObserver(null, accelObserver);
     }
@@ -284,4 +292,11 @@ public abstract class EmgImuViewModel <T> extends AndroidViewModel {
         service.unregisterImuQuatObserver(null, quatObserver);
     }
 
+    public void enableImuSampling() throws RemoteException {
+        service.enableImuSampling(null);
+    }
+
+    public void disableImuSampling() throws RemoteException {
+        service.disableImuSampling(null);
+    }
 }

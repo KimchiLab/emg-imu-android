@@ -31,6 +31,8 @@ interface IEmgImuServiceBinder  {
     void unregisterEmgStreamObserver(in BluetoothDevice regDevice, IEmgImuStreamDataCallback callback);
     void registerEmgPwrObserver(in BluetoothDevice regDevice, IEmgImuPwrDataCallback callback);
     void unregisterEmgPwrObserver(in BluetoothDevice regDevice, IEmgImuPwrDataCallback callback);
+    void enableEmgSampling(in BluetoothDevice device);
+    void disableEmgSampling(in BluetoothDevice device);
 
     // For receiving IMU data
     void registerImuAccelObserver(in BluetoothDevice regDevice, IEmgImuSenseCallback callback);
@@ -41,6 +43,8 @@ interface IEmgImuServiceBinder  {
     void unregisterImuMagObserver(in BluetoothDevice regDevice, IEmgImuSenseCallback callback);
     void registerImuQuatObserver(in BluetoothDevice regDevice, IEmgImuQuatCallback callback);
     void unregisterImuQuatObserver(in BluetoothDevice regDevice, IEmgImuQuatCallback callback);
+    void enableImuSampling(in BluetoothDevice device);
+    void disableImuSampling(in BluetoothDevice device);
 
     // For receiving battery data
     void registerBatObserver(in BluetoothDevice regDevice, IEmgImuBatCallback callback);

@@ -1,6 +1,8 @@
 package org.sralab.emgimu.imu_streaming;
 
 import android.os.Bundle;
+import android.os.RemoteException;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -43,10 +45,10 @@ public class ImuStreamingActivity extends AppCompatActivity {
             public void onClick(View v) {
                 Button clickedButton = (Button) v;
                 if (clickedButton.getText().equals("START")) {
-                    dvm.onResume();
+                    enableSampling();
                     clickedButton.setText("STOP");
                 } else {
-                    dvm.onPause();
+                    disableSampling();
                     clickedButton.setText("START");
                 }
             }
@@ -55,12 +57,31 @@ public class ImuStreamingActivity extends AppCompatActivity {
 
     @Override
     public void onPause() {
+        dvm.onPause();
         super.onPause();
     }
 
     @Override
     public void onResume() {
+        dvm.onResume();
         super.onResume();
     }
 
+    private void enableSampling() {
+        try {
+            dvm.enableImuSampling();
+        }
+        catch(RemoteException exception) {
+            Log.e(TAG, "Error enabling IMU sampling!");
+        }
+    }
+
+    private void disableSampling() {
+        try {
+            dvm.disableImuSampling();
+        }
+        catch(RemoteException exception) {
+            Log.e(TAG, "Error disabling IMU sampling!");
+        }
+    }
 }

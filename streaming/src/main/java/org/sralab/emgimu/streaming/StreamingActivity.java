@@ -5,6 +5,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.os.RemoteException;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -73,10 +74,10 @@ public class StreamingActivity extends AppCompatActivity {
             public void onClick(View v) {
                 Button clickedButton = (Button) v;
                 if (clickedButton.getText().equals("START")) {
-                    dvm.onResume();
+                    enableSampling();
                     clickedButton.setText("STOP");
                 } else {
-                    dvm.onPause();
+                    disableSampling();
                     clickedButton.setText("START");
                 }
             }
@@ -113,12 +114,31 @@ public class StreamingActivity extends AppCompatActivity {
 
     @Override
     public void onPause() {
+        dvm.onPause();
         super.onPause();
     }
 
     @Override
     public void onResume() {
+        dvm.onResume();
         super.onResume();
     }
 
+    private void enableSampling() {
+        try {
+            dvm.enableEmgSampling();
+        }
+        catch(RemoteException exception) {
+            Log.e(TAG, "Error enabling EMG sampling!");
+        }
+    }
+
+    private void disableSampling() {
+        try {
+            dvm.disableEmgSampling();
+        }
+        catch(RemoteException exception) {
+            Log.e(TAG, "Error disabling EMG sampling!");
+        }
+    }
 }
