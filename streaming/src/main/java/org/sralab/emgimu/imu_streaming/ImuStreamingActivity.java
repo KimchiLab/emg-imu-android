@@ -1,7 +1,10 @@
 package org.sralab.emgimu.imu_streaming;
 
 import android.os.Bundle;
+import android.view.View;
 import android.view.WindowManager;
+import android.widget.Button;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -13,6 +16,8 @@ import no.nordicsemi.android.nrftoolbox.widget.DividerItemDecoration;
 
 public class ImuStreamingActivity extends AppCompatActivity {
     private static final String TAG = ImuStreamingActivity.class.getSimpleName();
+
+    private Button startStopButton;
 
     private ImuStreamingAdapter streamingAdapter;
     private DeviceViewModel dvm;
@@ -31,18 +36,31 @@ public class ImuStreamingActivity extends AppCompatActivity {
 
         dvm = new ViewModelProvider(this, ViewModelProvider.AndroidViewModelFactory.getInstance(getApplication())).get(DeviceViewModel.class);
         recyclerView.setAdapter(streamingAdapter = new ImuStreamingAdapter(this, dvm));
+
+        startStopButton = findViewById(R.id.imuStartStopButton);
+        startStopButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Button clickedButton = (Button) v;
+                if (clickedButton.getText().equals("START")) {
+                    dvm.onResume();
+                    clickedButton.setText("STOP");
+                } else {
+                    dvm.onPause();
+                    clickedButton.setText("START");
+                }
+            }
+        });
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        dvm.onPause();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        dvm.onResume();
     }
 
 }

@@ -9,9 +9,11 @@ import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
+import android.view.View;
 import android.view.WindowManager;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -29,6 +31,7 @@ public class StreamingActivity extends AppCompatActivity {
 
     private EditText mRangeText;
     private CheckBox enableFilter;
+    private Button startStopButton;
 
     private DeviceViewModel dvm;
     private StreamingAdapter streamingAdapter;
@@ -64,6 +67,21 @@ public class StreamingActivity extends AppCompatActivity {
         dvm.setFiltering(enableFilter.isChecked());
         enableFilter.setOnCheckedChangeListener((compoundButton, b) -> dvm.setFiltering(b) );
 
+        startStopButton = findViewById(R.id.emgStartStopButton);
+        startStopButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Button clickedButton = (Button) v;
+                if (clickedButton.getText().equals("START")) {
+                    dvm.onResume();
+                    clickedButton.setText("STOP");
+                } else {
+                    dvm.onPause();
+                    clickedButton.setText("START");
+                }
+            }
+        });
+
         mRangeText = findViewById(R.id.rangeText);
         mRangeText.addTextChangedListener(new TextWatcher() {
             @Override
@@ -96,13 +114,11 @@ public class StreamingActivity extends AppCompatActivity {
     @Override
     public void onPause() {
         super.onPause();
-        dvm.onPause();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        dvm.onResume();
     }
 
 }
