@@ -613,7 +613,7 @@ public class EmgImuManager extends BleManager {
 
             if (!imuQuatCbs.isEmpty()) {
                 enableAttitudeNotifications();
-            } else
+            }
 
             super.onDeviceReady();
         }
