@@ -43,11 +43,14 @@ public class ImuStreamingActivity extends AppCompatActivity {
         startStopButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Button clickedButton = (Button) v;
-                if (clickedButton.getText().equals("START")) {
-                    enableSampling();
-                } else {
+                Boolean sampling = dvm.getImuIsSampling().getValue();
+                if (sampling == null)
+                    return;
+
+                if (sampling) {
                     disableSampling();
+                } else {
+                    enableSampling();
                 }
             }
         });
