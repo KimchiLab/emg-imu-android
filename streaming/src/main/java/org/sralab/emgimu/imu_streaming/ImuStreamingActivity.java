@@ -46,11 +46,15 @@ public class ImuStreamingActivity extends AppCompatActivity {
                 Button clickedButton = (Button) v;
                 if (clickedButton.getText().equals("START")) {
                     enableSampling();
-                    clickedButton.setText("STOP");
                 } else {
                     disableSampling();
-                    clickedButton.setText("START");
                 }
+            }
+        });
+
+        dvm.getImuIsSampling().observe(this, isStreaming -> {
+            if (isStreaming != null) {
+                startStopButton.setText(isStreaming ? "STOP" : "START");
             }
         });
     }
@@ -70,8 +74,7 @@ public class ImuStreamingActivity extends AppCompatActivity {
     private void enableSampling() {
         try {
             dvm.enableImuSampling();
-        }
-        catch(RemoteException exception) {
+        } catch (RemoteException exception) {
             Log.e(TAG, "Error enabling IMU sampling!");
         }
     }
@@ -79,8 +82,7 @@ public class ImuStreamingActivity extends AppCompatActivity {
     private void disableSampling() {
         try {
             dvm.disableImuSampling();
-        }
-        catch(RemoteException exception) {
+        } catch (RemoteException exception) {
             Log.e(TAG, "Error disabling IMU sampling!");
         }
     }

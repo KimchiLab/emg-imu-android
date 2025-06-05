@@ -252,6 +252,30 @@ public class EmgImuService extends Service implements ConnectionObserver {
             }
         }
 
+        public void registerEmgSamplingStateObserver(BluetoothDevice regDevice, IEmgImuSamplingStateCallback callback) {
+            for (final BluetoothDevice device : getManagedDevices()) {
+                if (regDevice == null) {
+                    final EmgImuManager manager = (EmgImuManager) getBleManager(device);
+                    manager.registerEmgSamplingStateCallback(callback);
+                } else if (device.getAddress().equals(regDevice.getAddress())) {
+                    final EmgImuManager manager = (EmgImuManager) getBleManager(device);
+                    manager.registerEmgSamplingStateCallback(callback);
+                }
+            }
+        }
+
+        public void unregisterEmgSamplingStateObserver(BluetoothDevice regDevice, IEmgImuSamplingStateCallback callback) {
+            for (final BluetoothDevice device : getManagedDevices()) {
+                if (regDevice == null) {
+                    final EmgImuManager manager = (EmgImuManager) getBleManager(device);
+                    manager.unregisterEmgSamplingStateCallback(callback);
+                } else if (device.getAddress().equals(regDevice.getAddress())) {
+                    final EmgImuManager manager = (EmgImuManager) getBleManager(device);
+                    manager.unregisterEmgSamplingStateCallback(callback);
+                }
+            }
+        }
+
         public void enableEmgSampling(BluetoothDevice bleDev) {
             for (final BluetoothDevice managedDev : getManagedDevices()) {
                 if(bleDev == null) {
@@ -274,6 +298,22 @@ public class EmgImuService extends Service implements ConnectionObserver {
                     manager.disableEmgSampling();
                 }
             }
+        }
+
+        public boolean isEmgSampling(BluetoothDevice bleDev) {
+            boolean retVal = true;
+
+            for (final BluetoothDevice managedDev : getManagedDevices()) {
+                if(bleDev == null) {
+                    final EmgImuManager manager = (EmgImuManager) getBleManager(managedDev);
+                    retVal &= manager.isEmgSampling();
+                } else if(managedDev.toString().equals(bleDev.getAddress())) {
+                    final EmgImuManager manager = (EmgImuManager) getBleManager(managedDev);
+                    retVal &= manager.isEmgSampling();
+                }
+            }
+
+            return retVal;
         }
 
         @Override
@@ -380,6 +420,30 @@ public class EmgImuService extends Service implements ConnectionObserver {
             }
         }
 
+        public void registerImuSamplingStateObserver(BluetoothDevice regDevice, IEmgImuSamplingStateCallback callback) {
+            for (final BluetoothDevice device : getManagedDevices()) {
+                if (regDevice == null) {
+                    final EmgImuManager manager = (EmgImuManager) getBleManager(device);
+                    manager.registerImuSamplingStateCallback(callback);
+                } else if (device.getAddress().equals(regDevice.getAddress())) {
+                    final EmgImuManager manager = (EmgImuManager) getBleManager(device);
+                    manager.registerImuSamplingStateCallback(callback);
+                }
+            }
+        }
+
+        public void unregisterImuSamplingStateObserver(BluetoothDevice regDevice, IEmgImuSamplingStateCallback callback) {
+            for (final BluetoothDevice device : getManagedDevices()) {
+                if (regDevice == null) {
+                    final EmgImuManager manager = (EmgImuManager) getBleManager(device);
+                    manager.unregisterImuSamplingStateCallback(callback);
+                } else if (device.getAddress().equals(regDevice.getAddress())) {
+                    final EmgImuManager manager = (EmgImuManager) getBleManager(device);
+                    manager.unregisterImuSamplingStateCallback(callback);
+                }
+            }
+        }
+
         public void enableImuSampling(BluetoothDevice bleDev) {
             for (final BluetoothDevice managedDev : getManagedDevices()) {
                 if(bleDev == null) {
@@ -402,6 +466,22 @@ public class EmgImuService extends Service implements ConnectionObserver {
                     manager.disableImuSampling();
                 }
             }
+        }
+
+        public boolean isImuSampling(BluetoothDevice bleDev) {
+            boolean retVal = true;
+
+            for (final BluetoothDevice managedDev : getManagedDevices()) {
+                if(bleDev == null) {
+                    final EmgImuManager manager = (EmgImuManager) getBleManager(managedDev);
+                    retVal &= manager.isImuSampling();
+                } else if(managedDev.toString().equals(bleDev.getAddress())) {
+                    final EmgImuManager manager = (EmgImuManager) getBleManager(managedDev);
+                    retVal &= manager.isImuSampling();
+                }
+            }
+
+            return retVal;
         }
 
         @Override

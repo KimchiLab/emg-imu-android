@@ -66,7 +66,7 @@ public class StreamingActivity extends AppCompatActivity {
 
         enableFilter = findViewById(R.id.filteringCb);
         dvm.setFiltering(enableFilter.isChecked());
-        enableFilter.setOnCheckedChangeListener((compoundButton, b) -> dvm.setFiltering(b) );
+        enableFilter.setOnCheckedChangeListener((compoundButton, b) -> dvm.setFiltering(b));
 
         startStopButton = findViewById(R.id.emgStartStopButton);
         startStopButton.setOnClickListener(new View.OnClickListener() {
@@ -75,11 +75,15 @@ public class StreamingActivity extends AppCompatActivity {
                 Button clickedButton = (Button) v;
                 if (clickedButton.getText().equals("START")) {
                     enableSampling();
-                    clickedButton.setText("STOP");
                 } else {
                     disableSampling();
-                    clickedButton.setText("START");
                 }
+            }
+        });
+
+        dvm.getEmgIsSampling().observe(this, isStreaming -> {
+            if (isStreaming != null) {
+                startStopButton.setText(isStreaming ? "STOP" : "START");
             }
         });
 
@@ -127,8 +131,7 @@ public class StreamingActivity extends AppCompatActivity {
     private void enableSampling() {
         try {
             dvm.enableEmgSampling();
-        }
-        catch(RemoteException exception) {
+        } catch (RemoteException exception) {
             Log.e(TAG, "Error enabling EMG sampling!");
         }
     }
@@ -136,8 +139,7 @@ public class StreamingActivity extends AppCompatActivity {
     private void disableSampling() {
         try {
             dvm.disableEmgSampling();
-        }
-        catch(RemoteException exception) {
+        } catch (RemoteException exception) {
             Log.e(TAG, "Error disabling EMG sampling!");
         }
     }

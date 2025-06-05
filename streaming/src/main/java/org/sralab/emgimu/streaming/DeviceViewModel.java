@@ -42,6 +42,16 @@ public class DeviceViewModel extends EmgImuViewModel<Device> {
         return range;
     }
 
+    // Purposely leave the following value uninitialized in terms of true or false so that it does
+    // not prematurely post a value that does not actually reflect known system state.
+    private final MutableLiveData<Boolean> emgIsSampling = new MutableLiveData<Boolean>();
+    public void setEmgIsSampling(boolean sampling) {
+        this.emgIsSampling.postValue(sampling);
+    }
+    public LiveData<Boolean> getEmgIsSampling() {
+        return emgIsSampling;
+    }
+
     @Override
     public void emgStreamUpdated(Device dev, EmgStreamData data) {
         double [][] voltage = IntStream.range(0, data.channels)
@@ -56,6 +66,12 @@ public class DeviceViewModel extends EmgImuViewModel<Device> {
 
         dev.addVoltage(timestamp, voltage);
         dev.setBattery((float)data.batteryVoltage);
+    }
+
+    @Override
+    public void emgSamplingStateChanged(Device dev, boolean state)
+    {
+        setEmgIsSampling(state);
     }
 
     @Override

@@ -8,6 +8,7 @@ import org.sralab.emgimu.service.IEmgImuPwrDataCallback;
 import org.sralab.emgimu.service.IEmgImuSenseCallback;
 import org.sralab.emgimu.service.IEmgImuQuatCallback;
 import org.sralab.emgimu.service.IEmgImuBatCallback;
+import org.sralab.emgimu.service.IEmgImuSamplingStateCallback;
 
 interface IEmgImuServiceBinder  {
 
@@ -31,8 +32,11 @@ interface IEmgImuServiceBinder  {
     void unregisterEmgStreamObserver(in BluetoothDevice regDevice, IEmgImuStreamDataCallback callback);
     void registerEmgPwrObserver(in BluetoothDevice regDevice, IEmgImuPwrDataCallback callback);
     void unregisterEmgPwrObserver(in BluetoothDevice regDevice, IEmgImuPwrDataCallback callback);
+    void registerEmgSamplingStateObserver(in BluetoothDevice regDevice, IEmgImuSamplingStateCallback callback);
+    void unregisterEmgSamplingStateObserver(in BluetoothDevice regDevice, IEmgImuSamplingStateCallback callback);
     void enableEmgSampling(in BluetoothDevice device);
     void disableEmgSampling(in BluetoothDevice device);
+    boolean isEmgSampling(in BluetoothDevice device);
 
     // For receiving IMU data
     void registerImuAccelObserver(in BluetoothDevice regDevice, IEmgImuSenseCallback callback);
@@ -43,8 +47,11 @@ interface IEmgImuServiceBinder  {
     void unregisterImuMagObserver(in BluetoothDevice regDevice, IEmgImuSenseCallback callback);
     void registerImuQuatObserver(in BluetoothDevice regDevice, IEmgImuQuatCallback callback);
     void unregisterImuQuatObserver(in BluetoothDevice regDevice, IEmgImuQuatCallback callback);
+    void registerImuSamplingStateObserver(in BluetoothDevice regDevice, IEmgImuSamplingStateCallback callback);
+    void unregisterImuSamplingStateObserver(in BluetoothDevice regDevice, IEmgImuSamplingStateCallback callback);
     void enableImuSampling(in BluetoothDevice device);
     void disableImuSampling(in BluetoothDevice device);
+    boolean isImuSampling(in BluetoothDevice device);
 
     // For receiving battery data
     void registerBatObserver(in BluetoothDevice regDevice, IEmgImuBatCallback callback);

@@ -40,9 +40,9 @@
             android:id="@+id/emgStartStopButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="START"
             android:minWidth="0dp"
-            android:minHeight="0dp" />
+            android:minHeight="0dp"
+            android:text="CONNECTING..." />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

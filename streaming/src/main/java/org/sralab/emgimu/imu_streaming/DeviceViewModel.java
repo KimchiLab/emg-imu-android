@@ -4,6 +4,9 @@ import android.app.Application;
 import android.bluetooth.BluetoothDevice;
 import android.util.Log;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+
 import org.sralab.emgimu.EmgImuViewModel;
 import org.sralab.emgimu.service.ImuData;
 import org.sralab.emgimu.service.ImuQuatData;
@@ -35,6 +38,17 @@ public class DeviceViewModel extends EmgImuViewModel<Device> {
             d.setFiltering(filtering);
     }
 
+    // Purposely leave the following value uninitialized in terms of true or false so that it does
+    // not prematurely post a value that does not actually reflect known system state.
+    private final MutableLiveData<Boolean> imuIsSampling = new MutableLiveData<Boolean>();
+    public void setImuIsSampling(boolean sampling) {
+        this.imuIsSampling.postValue(sampling);
+    }
+    public LiveData<Boolean> getImuIsSampling() {
+        return imuIsSampling;
+    }
+
+
     final float Fs = 104.0f;
 
     @Override
@@ -59,6 +73,12 @@ public class DeviceViewModel extends EmgImuViewModel<Device> {
     public void imuQuatUpdated(Device dev, ImuQuatData quat) {
         float [] q = {(float) quat.q0, (float) quat.q1, (float) quat.q2, (float) quat.q3};
         dev.setQuat(q);
+    }
+
+    @Override
+    public void imuSamplingStateChanged(Device dev, boolean state)
+    {
+        setImuIsSampling(state);
     }
 
     @Override

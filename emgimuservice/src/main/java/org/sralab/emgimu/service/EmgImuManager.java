@@ -215,9 +215,14 @@ public class EmgImuManager extends BleManager {
     private List<IEmgImuQuatCallback> imuQuatCbs = new ArrayList<>();
     private List<IEmgImuBatCallback> batCbs = new ArrayList<>();
     private List<IEmgImuStreamDataCallback> emgStreamCbs = new ArrayList<>();
+    private List<IEmgImuSamplingStateCallback> emgSamplingStateChangedCbs = new ArrayList<>();
+    private List<IEmgImuSamplingStateCallback> imuSamplingStateChangedCbs = new ArrayList<>();
     // endregion
 
     private int droppedSampledCounter = 0;
+
+    private boolean emgSampling = false;
+    private boolean imuSampling = false;
 
     /**
      * Stores the baseline timestamp used for synchronizing data from the remote sensor.
@@ -259,6 +264,19 @@ public class EmgImuManager extends BleManager {
     {
         if(!emgStreamCbs.isEmpty()) {
             emgStreamCbs.remove(callback);
+        }
+    }
+
+    public void registerEmgSamplingStateCallback(IEmgImuSamplingStateCallback callback) {
+        if (emgSamplingStateChangedCbs.contains(callback)) {
+            return;
+        }
+        emgSamplingStateChangedCbs.add(callback);
+    }
+
+    public void unregisterEmgSamplingStateCallback(IEmgImuSamplingStateCallback callback) {
+        if (!emgSamplingStateChangedCbs.isEmpty()) {
+            emgSamplingStateChangedCbs.remove(callback);
         }
     }
 
@@ -321,6 +339,20 @@ public class EmgImuManager extends BleManager {
             imuQuatCbs.remove(callback);
         }
     }
+
+    public void registerImuSamplingStateCallback(IEmgImuSamplingStateCallback callback) {
+        if (imuSamplingStateChangedCbs.contains(callback)) {
+            return;
+        }
+        imuSamplingStateChangedCbs.add(callback);
+    }
+
+    public void unregisterImuSamplingStateCallback(IEmgImuSamplingStateCallback callback) {
+        if (!imuSamplingStateChangedCbs.isEmpty()) {
+            imuSamplingStateChangedCbs.remove(callback);
+        }
+    }
+
 
     public void registerBatCallback(IEmgImuBatCallback callback)
     {
@@ -432,6 +464,39 @@ public class EmgImuManager extends BleManager {
                         .enqueue();
             }
 
+            readCharacteristic(mEmgSamplingStateCharacteristic).with((device, data) -> {
+                        if (data.getByte(0) != 0) {
+                            log(Log.DEBUG, "EMG Sampling is active");
+                        } else {
+                            log(Log.DEBUG, "EMG Sampling is NOT active");
+                        }
+                        emgSampling = (data.getByte(0) != 0);
+                        for (IEmgImuSamplingStateCallback cb : emgSamplingStateChangedCbs) {
+                            try {
+                                cb.handleData(device, emgSampling);
+                            } catch (RemoteException e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    })
+                    .enqueue();
+
+            readCharacteristic(mImuSamplingStateCharacteristic).with((device, data) -> {
+                        if (data.getByte(0) != 0) {
+                            log(Log.DEBUG, "IMU Sampling is active");
+                        } else {
+                            log(Log.DEBUG, "IMU Sampling is NOT active");
+                        }
+                        imuSampling = (data.getByte(0) != 0);
+                        for (IEmgImuSamplingStateCallback cb : imuSamplingStateChangedCbs) {
+                            try {
+                                cb.handleData(device, imuSampling);
+                            } catch (RemoteException e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    })
+                    .enqueue();
         }
 
 		boolean isDeviceInfoServiceSupported(final BluetoothGatt gatt) {
@@ -1561,6 +1626,14 @@ public class EmgImuManager extends BleManager {
                 .invalid(() -> Log.d(TAG, "Invalid request to enable EMG sampling"))
                 .done(dev -> {
                     log(Log.INFO, "Enabled EMG sampling");
+                    emgSampling = true;
+                    for (IEmgImuSamplingStateCallback cb : emgSamplingStateChangedCbs) {
+                        try {
+                            cb.handleData(dev, emgSampling);
+                        } catch (RemoteException e) {
+                            e.printStackTrace();
+                        }
+                    }
                 })
                 .fail((dev, status) ->
                 {
@@ -1576,6 +1649,14 @@ public class EmgImuManager extends BleManager {
                 .invalid(() -> Log.d(TAG, "Invalid request to disable EMG sampling"))
                 .done(dev -> {
                     log(Log.INFO, "Disabled EMG sampling");
+                    emgSampling = false;
+                    for (IEmgImuSamplingStateCallback cb : emgSamplingStateChangedCbs) {
+                        try {
+                            cb.handleData(dev, emgSampling);
+                        } catch (RemoteException e) {
+                            e.printStackTrace();
+                        }
+                    }
                 })
                 .fail((dev, status) ->
                 {
@@ -1584,6 +1665,11 @@ public class EmgImuManager extends BleManager {
                 .enqueue();
     }
 
+    public boolean isEmgSampling() {
+        return emgSampling;
+    }
+
+
     public void enableImuSampling() {
         MutableData data = new MutableData(new byte[1]);
         data.setValue(1, Data.FORMAT_UINT8, 0);
@@ -1591,6 +1677,14 @@ public class EmgImuManager extends BleManager {
                 .invalid(() -> Log.d(TAG, "Invalid request to enable IMU sampling"))
                 .done(dev -> {
                     log(Log.INFO, "Enabled IMU sampling");
+                    imuSampling = true;
+                    for (IEmgImuSamplingStateCallback cb : imuSamplingStateChangedCbs) {
+                        try {
+                            cb.handleData(dev, imuSampling);
+                        } catch (RemoteException e) {
+                            e.printStackTrace();
+                        }
+                    }
                 })
                 .fail((dev, status) ->
                 {
@@ -1606,12 +1700,24 @@ public class EmgImuManager extends BleManager {
                 .invalid(() -> Log.d(TAG, "Invalid request to disable IMU sampling"))
                 .done(dev -> {
                     log(Log.INFO, "Disabled IMU sampling");
+                    imuSampling = false;
+                    for (IEmgImuSamplingStateCallback cb : imuSamplingStateChangedCbs) {
+                        try {
+                            cb.handleData(dev, imuSampling);
+                        } catch (RemoteException e) {
+                            e.printStackTrace();
+                        }
+                    }
                 })
                 .fail((dev, status) ->
                 {
                     log(Log.ERROR, "Failed to disable IMU sampling");
                 })
                 .enqueue();
+    }
+
+    public boolean isImuSampling() {
+        return imuSampling;
     }
 
     /**** Public API for controlling what we are listening to ****/

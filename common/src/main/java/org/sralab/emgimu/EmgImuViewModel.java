@@ -25,6 +25,7 @@ import org.sralab.emgimu.service.IEmgImuServiceBinder;
 import org.sralab.emgimu.service.IEmgImuStreamDataCallback;
 import org.sralab.emgimu.service.ImuData;
 import org.sralab.emgimu.service.ImuQuatData;
+import org.sralab.emgimu.service.IEmgImuSamplingStateCallback;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -71,10 +72,16 @@ public abstract class EmgImuViewModel <T> extends AndroidViewModel {
                 service.unregisterDevicesObserver(deviceListObserver);
                 if (getObservePwr()) service.unregisterEmgPwrObserver(null, pwrObserver);
                 if (getObserveStream()) service.unregisterEmgStreamObserver(null, streamObserver);
+                boolean observingEmg = getObservePwr() || getObserveStream();
+                if (observingEmg) service.unregisterEmgSamplingStateObserver(null, emgSampleStateObserver);
+
                 if (getObserveAccel()) service.unregisterImuAccelObserver(null, accelObserver);
                 if (getObserveGyro()) service.unregisterImuGyroObserver(null, gyroObserver);
                 if (getObserveMag()) service.unregisterImuMagObserver(null, magObserver);
                 if (getObserveQuat()) service.unregisterImuQuatObserver(null, quatObserver);
+                boolean observingImu = getObserveAccel() || getObserveGyro() || getObserveMag() || getObserveQuat();
+                if (observingImu) service.unregisterImuSamplingStateObserver(null, imuSampleStateObserver);
+
                 if (getObserveBat()) service.unregisterBatObserver(null, batObserver);
                 service = null;
             }
@@ -111,10 +118,16 @@ public abstract class EmgImuViewModel <T> extends AndroidViewModel {
             if (!deviceMap.isEmpty()) {
                 if (getObservePwr()) { service.registerEmgPwrObserver(null, pwrObserver); }
                 if (getObserveStream()) { service.registerEmgStreamObserver(null, streamObserver); }
+                boolean observingEmg = getObservePwr() || getObserveStream();
+                if (observingEmg) service.registerEmgSamplingStateObserver(null, emgSampleStateObserver);
+
                 if (getObserveAccel()) service.registerImuAccelObserver(null, accelObserver);
                 if (getObserveGyro()) service.registerImuGyroObserver(null, gyroObserver);
                 if (getObserveMag()) service.registerImuMagObserver(null, magObserver);
                 if (getObserveQuat()) service.registerImuQuatObserver(null, quatObserver);
+                boolean observingImu = getObserveAccel() || getObserveGyro() || getObserveMag() || getObserveQuat();
+                if (observingImu) service.registerImuSamplingStateObserver(null, imuSampleStateObserver);
+
                 if (getObserveBat()) service.registerBatObserver(null, batObserver);
             }
          } catch (RemoteException e) {
@@ -184,6 +197,19 @@ public abstract class EmgImuViewModel <T> extends AndroidViewModel {
         }
     };
 
+    public void emgSamplingStateChanged(T dev, boolean state) { }
+    private final IEmgImuSamplingStateCallback.Stub emgSampleStateObserver = new IEmgImuSamplingStateCallback.Stub() {
+        @Override
+        public void handleData(BluetoothDevice device, boolean state) {
+            T dev = deviceMap.get(device);
+            if (dev == null) {
+                Log.w(TAG, "Dropping emgSamplingStateObserver as no matching device found. Likely during a disconnection");
+                return;
+            }
+            emgSamplingStateChanged(dev, state);
+        }
+    };
+
     public void imuAccelUpdated(T dev, ImuData accel) { }
     private final IEmgImuSenseCallback.Stub accelObserver = new IEmgImuSenseCallback.Stub() {
         @Override
@@ -236,6 +262,19 @@ public abstract class EmgImuViewModel <T> extends AndroidViewModel {
         }
     };
 
+    public void imuSamplingStateChanged(T dev, boolean state) { }
+    private final IEmgImuSamplingStateCallback.Stub imuSampleStateObserver = new IEmgImuSamplingStateCallback.Stub() {
+        @Override
+        public void handleData(BluetoothDevice device, boolean state) {
+            T dev = deviceMap.get(device);
+            if (dev == null) {
+                Log.w(TAG, "Dropping imuSamplingStateObserver as no matching device found. Likely during a disconnection");
+                return;
+            }
+            imuSamplingStateChanged(dev, state);
+        }
+    };
+
     public void batUpdated(T dev, float bat) { }
     private final IEmgImuBatCallback.Stub batObserver = new IEmgImuBatCallback.Stub() {
         @Override
@@ -276,6 +315,10 @@ public abstract class EmgImuViewModel <T> extends AndroidViewModel {
         service.disableEmgSampling(null);
     }
 
+    public boolean isEmgSampling() throws RemoteException {
+        return service.isEmgSampling(null);
+    }
+
     public void unregisterAccel() throws RemoteException {
         service.unregisterImuAccelObserver(null, accelObserver);
     }
@@ -298,5 +341,9 @@ public abstract class EmgImuViewModel <T> extends AndroidViewModel {
 
     public void disableImuSampling() throws RemoteException {
         service.disableImuSampling(null);
+    }
+
+    public boolean isImuSampling() throws RemoteException {
+        return service.isImuSampling(null);
     }
 }
