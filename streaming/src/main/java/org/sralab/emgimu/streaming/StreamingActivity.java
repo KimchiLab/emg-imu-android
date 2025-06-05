@@ -84,9 +84,10 @@ public class StreamingActivity extends AppCompatActivity {
             }
         });
 
-        dvm.getEmgIsSampling().observe(this, isStreaming -> {
-            if (isStreaming != null) {
-                startStopButton.setText(isStreaming ? "STOP" : "START");
+        dvm.getEmgIsSampling().observe(this, isSampling -> {
+            if (isSampling != null) {
+                startStopButton.setEnabled(true);
+                startStopButton.setText(isSampling ? "STOP" : "START");
             }
         });
 

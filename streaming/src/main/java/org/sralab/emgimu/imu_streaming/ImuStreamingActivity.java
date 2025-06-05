@@ -55,9 +55,10 @@ public class ImuStreamingActivity extends AppCompatActivity {
             }
         });
 
-        dvm.getImuIsSampling().observe(this, isStreaming -> {
-            if (isStreaming != null) {
-                startStopButton.setText(isStreaming ? "STOP" : "START");
+        dvm.getImuIsSampling().observe(this, isSampling -> {
+            if (isSampling != null) {
+                startStopButton.setEnabled(true);
+                startStopButton.setText(isSampling ? "STOP" : "START");
             }
         });
     }
