@@ -234,6 +234,29 @@ public class EmgImuManager extends BleManager {
      */
     private boolean mSynced;
 
+    /**
+     * For initiating updating the timestamp every 60 seconds.
+     */
+    private final Handler timestampSyncTimerHandler = new Handler(Looper.getMainLooper());
+    private final long TIMESTAMP_UPDATE_INTERVAL_MS = 3600000;
+    private final Runnable timestampUpdateTask = new Runnable() {
+        @Override
+        public void run() {
+            timestampSyncTimerHandler.postDelayed(timestampUpdateTask, TIMESTAMP_UPDATE_INTERVAL_MS);
+            if (isReady()) {
+                syncDevice();
+            }
+        }
+    };
+
+    public void startTimestampUpdateTimer() {
+        timestampSyncTimerHandler.postDelayed(timestampUpdateTask, TIMESTAMP_UPDATE_INTERVAL_MS);
+    }
+
+    public void stopTimestampUpdateTimer() {
+        timestampSyncTimerHandler.removeCallbacks(timestampUpdateTask);
+    }
+
     // region Register/Unregister Callbacks Section
     public void registerEmgPwrCallback(IEmgImuPwrDataCallback callback)
     {
@@ -497,6 +520,8 @@ public class EmgImuManager extends BleManager {
                         }
                     })
                     .enqueue();
+
+            startTimestampUpdateTimer();
         }
 
 		boolean isDeviceInfoServiceSupported(final BluetoothGatt gatt) {
@@ -682,6 +707,7 @@ public class EmgImuManager extends BleManager {
             mRecordAccessControlPointCharacteristic = null;
 
             // Clear the CTS characteristic
+            stopTimestampUpdateTimer();
             mCtsCurrentTimeCharacteristic = null;
 
             mChannels = 0;
@@ -692,7 +718,6 @@ public class EmgImuManager extends BleManager {
                 streamLogger = null;
             }
 		}
-
     };
 
 	public MutableLiveData<Integer> connectionState = new MutableLiveData<>(BluetoothGatt.STATE_DISCONNECTED);
