@@ -1659,6 +1659,8 @@ public class EmgImuManager extends BleManager {
                             e.printStackTrace();
                         }
                     }
+
+                    syncDevice();
                 })
                 .fail((dev, status) ->
                 {
@@ -1710,6 +1712,8 @@ public class EmgImuManager extends BleManager {
                             e.printStackTrace();
                         }
                     }
+
+                    syncDevice();
                 })
                 .fail((dev, status) ->
                 {
