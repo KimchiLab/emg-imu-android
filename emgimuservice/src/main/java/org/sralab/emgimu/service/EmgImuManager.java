@@ -134,7 +134,7 @@ public class EmgImuManager extends BleManager {
     public final static UUID FORCE_WRITE_CHAR_UUID = UUID.fromString("6E400003-B5A3-F393-E0A9-E50E24DCCA9E");
 
 
-    private final float EMG_FS = 256.0f;
+    private final float EMG_FS = 250.0f;
     private final int EMG_BUFFER_LEN = (40 / 2); // elements in UINT16
 
     private BluetoothGattCharacteristic mEmgBuffCharacteristic, mEmgPwrCharacteristic;
@@ -1929,7 +1929,7 @@ public class EmgImuManager extends BleManager {
         dataMsg.voltage = linearizedData;
         dataMsg.batteryVoltage = batteryVoltage.getValue();
         dataMsg.ts = ts_ms;
-        dataMsg.Fs = 256; // TODO: access real data
+        dataMsg.Fs = 250; // TODO: access real data
 
         for (IEmgImuStreamDataCallback cb : emgStreamCbs) {
             try {

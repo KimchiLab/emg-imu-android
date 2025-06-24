@@ -132,7 +132,7 @@ public class Device {
         //Log.d(TAG, "Streaming device created, with channels = " + channels);
         emg = new GraphData[channels];
         for (int channelCounter = 0; channelCounter < channels; channelCounter++) {
-            emg[channelCounter] = new GraphData(2560, 1);
+            emg[channelCounter] = new GraphData(2500, 1);
             //Log.d(TAG, "Streaming device created, GraphData Object created!");
             emg[channelCounter].setScale(1.0f/20000.0f);
         }
