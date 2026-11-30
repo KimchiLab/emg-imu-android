@@ -29,6 +29,7 @@ import android.app.Service;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
+import android.bluetooth.BluetoothProfile;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -854,23 +855,24 @@ public class EmgImuService extends Service implements ConnectionObserver {
     private Map<BluetoothDevice, EmgImuManager> bleManagers = new HashMap<>();
 
     public void connect(@NotNull final BluetoothDevice device) {
+        Log.d(TAG, "Service connect called");
 
         // If a device is in managed devices, no need to add to list
-        if (managedDevices.contains(device))
+        if (managedDevices.contains(device)) {
+            Log.w(TAG, "Already connected to " + device);
             return;
+        }
         managedDevices.add(device);
 
-        Log.d(TAG, "Service connect called");
         EmgImuManager manager = bleManagers.get(device);
-        if (manager != null) {
-            manager.connect(device).enqueue();
-        } else {
+        if (manager == null) {
             bleManagers.put(device, manager = initializeManager());
             manager.setConnectionObserver(EmgImuService.this);
-            manager.connect(device)
-                   .fail((device1, status) -> Log.e(TAG, "Unable to connect to device") )
-                   .enqueue();
         }
+
+        manager.connect(device)
+                .fail((device1, status) -> Log.e(TAG, "Unable to connect to device") )
+                .enqueue();
 
         serviceUpdateSavedDevices();
         onDeviceListUpdated();
@@ -879,8 +881,20 @@ public class EmgImuService extends Service implements ConnectionObserver {
     //! Remove device from list to use (and disconnect)
     public void disconnect(@NotNull final BluetoothDevice device) {
         final BleManager manager = bleManagers.get(device);
-        if (manager != null && manager.isConnected()) {
-            manager.disconnect().enqueue();
+        if (manager != null) {
+            int connectionState = manager.getConnectionState();
+            boolean enqueueDisconnect = false;
+            if (connectionState == BluetoothProfile.STATE_CONNECTING) {
+                Log.d(TAG, "In the process of connecting. Will queue disconnect.");
+                enqueueDisconnect = true;
+            } else if (connectionState == BluetoothProfile.STATE_CONNECTED) {
+                enqueueDisconnect = true;
+                Log.d(TAG, "Actively connected to device. Queuing disconnect.");
+            }
+
+            if (enqueueDisconnect) {
+                manager.disconnect().enqueue();
+            }
         }
         managedDevices.remove(device);
         serviceUpdateSavedDevices();
@@ -893,7 +907,7 @@ public class EmgImuService extends Service implements ConnectionObserver {
             for (IEmgImuDevicesUpdatedCallback cb : deviceUpdateCbs)
                 cb.onDeviceListUpdated();
         } catch (RemoteException e) {
-            e.printStackTrace();
+            Log.e(TAG, "Exception thrown while updating device list: ", e);
         }
     }
 
